@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zinc - Video App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      max-width: 600px;
+      margin: auto;
+      background: #1e1e1e;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    video {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 12px;
+      background: #000;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .comments {
+      margin-top: 16px;
+    }
+    input {
+      width: 72%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+    }
+    ul {
+      padding-left: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Zinc वीडियो शेयरिंग (शुरुआती वर्शन)</h2>
+    <label>अपना वीडियो चुनें: </label>
+    <input type="file" id="videoInput" accept="video/*" />
+
+    <video id="videoPlayer" controls></video>
+
+    <div class="actions">
+      <button id="likeBtn">👍 Like (<span id="likeCount">0</span>)</button>
+      <button id="shareBtn">🔗 Share</button>
+      <a id="downloadLink" download="video.mp4">
+        <button type="button">⬇️ Download</button>
+      </a>
+    </div>
+
+    <div class="comments">
+      <h3>कमेंट्स</h3>
+      <input type="text" id="commentInput" placeholder="कमेंट लिखें..." />
+      <button id="commentBtn">भेजें</button>
+      <ul id="commentList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const videoInput = document.getElementById("videoInput");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const downloadLink = document.getElementById("downloadLink");
+    const likeBtn = document.getElementById("likeBtn");
+    const likeCount = document.getElementById("likeCount");
+    const shareBtn = document.getElementById("shareBtn");
+    const commentInput = document.getElementById("commentInput");
+    const commentBtn = document.getElementById("commentBtn");
+    const commentList = document.getElementById("commentList");
+
+    let likes = 0;
+    let currentVideoUrl = "";
+
+    videoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+      currentVideoUrl = URL.createObjectURL(file);
+      videoPlayer.src = currentVideoUrl;
+      downloadLink.href = currentVideoUrl;
+      downloadLink.download = file.name || "video.mp4";
+    });
+
+    likeBtn.addEventListener("click", () => {
+      likes += 1;
+      likeCount.textContent = likes;
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      const url = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Zinc Video", url });
+        } catch (_) {}
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        alert("लिंक कॉपी हो गया!");
+      }
+    });
+
+    commentBtn.addEventListener("click", () => {
+      const text = commentInput.value.trim();
+      if (!text) return;
+      const li = document.createElement("li");
+      li.textContent = text;
+      commentList.appendChild(li);
+      commentInput.value = "";
+    });
+  </script>
+</body>
+</html>
